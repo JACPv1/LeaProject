@@ -1,0 +1,21 @@
+[project]
+name = "support-bot-evals"
+version = "0.1.0"
+description = "LLM evals for a RAG support assistant: deterministic metrics, safety checks and Claude as a judge"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3"]
+llm = ["anthropic>=0.70"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "llm: calls a real model (needs ANTHROPIC_API_KEY or `ant auth login`); skipped otherwise",
+  "safety: prompt injection, PII and refusal checks",
+]
+
+[tool.setuptools.packages.find]
+include = ["support_bot*", "evals*"]
