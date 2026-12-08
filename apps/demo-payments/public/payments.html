@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Demo Payments - Payments</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav><a href="/">Checkout</a><a href="/payments.html">Payments</a></nav>
+  <h1>Payments</h1>
+  <section id="sign-in" aria-labelledby="sign-in-title">
+    <h2 id="sign-in-title">Sign in</h2>
+    <form id="sign-in-form">
+      <label>Client ID <input id="client-id" name="clientId" required value="demo-client"></label>
+      <label>Client secret <input id="client-secret" name="clientSecret" type="password" required></label>
+      <button type="submit">Sign in</button>
+      <p id="sign-in-error" role="alert"></p>
+    </form>
+  </section>
+  <section id="app" hidden>
+    <label>Filter by status
+      <select id="status-filter">
+        <option value="">All</option><option>authorized</option><option>captured</option>
+        <option>partially_refunded</option><option>refunded</option><option>failed</option>
+      </select>
+    </label>
+    <p id="list-error" role="alert"></p>
+    <table aria-label="Payments">
+      <thead><tr><th>ID</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="payments-body"></tbody>
+    </table>
+    <p id="empty-state" hidden>No payments yet.</p>
+  </section>
+  <script type="module">
+    import { api, formatMoney, wireAuth } from "/app.js";
+    const body = document.getElementById("payments-body");
+    async function load() {
+      const status = document.getElementById("status-filter").value;
+      const { data } = await api("/payments" + (status ? "?status=" + status : ""));
+      body.replaceChildren(...data.map(row));
+      document.getElementById("empty-state").hidden = data.length > 0;
+    }
+    function row(p) {
+      const tr = document.createElement("tr");
+      tr.dataset.paymentId = p.id;
+      const cells = [p.id, formatMoney(p.amount, p.currency), p.status].map((text, i) => {
+        const td = document.createElement("td");
+        if (i === 2) { const s = document.createElement("span"); s.className = "badge"; s.dataset.testid = "status"; s.textContent = text; td.append(s); }
+        else td.textContent = text;
+        return td;
+      });
+      const actions = document.createElement("td");
+      const add = (label, action) => {
+        const b = document.createElement("button");
+        b.textContent = label;
+        b.addEventListener("click", async () => {
+          document.getElementById("list-error").textContent = "";
+          try { await api("/payments/" + p.id + "/" + action, { method: "POST", body: "{}" }); await load(); }
+          catch (err) { document.getElementById("list-error").textContent = err.message; }
+        });
+        actions.append(b);
+      };
+      if (p.status === "authorized") add("Capture", "capture");
+      if (p.status === "captured" || p.status === "partially_refunded") add("Refund", "refund");
+      tr.append(...cells, actions);
+      return tr;
+    }
+    document.getElementById("status-filter").addEventListener("change", load);
+    wireAuth(load);
+  </script>
+</body>
+</html>

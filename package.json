@@ -1,0 +1,23 @@
+{
+  "name": "leaproject",
+  "private": true,
+  "description": "SDET portfolio: Playwright + TypeScript, Python AI evals, C# API tests against one demo payments system",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start:app": "TEST_HOOKS=1 node apps/demo-payments/src/server.ts",
+    "start:app:bugs": "TEST_HOOKS=1 BUG_MODE=refund-overflow,double-capture node apps/demo-payments/src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test --project=api --project=ui",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=ui",
+    "test:the-internet": "playwright test --project=the-internet",
+    "test:bugs": "BUG_MODE=refund-overflow,double-capture playwright test --project=api --grep @bug-catcher",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.9.0"
+  }
+}
